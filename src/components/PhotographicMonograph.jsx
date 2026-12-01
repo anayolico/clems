@@ -75,9 +75,6 @@ export default function PhotographicMonograph() {
             <h2 className="font-headline-lg text-[23px] leading-[30px] sm:text-headline-lg text-on-surface whitespace-nowrap">
               Photographic Monograph
             </h2>
-            <p className="font-body-sm sm:font-body-md text-[13px] leading-[20px] sm:text-body-md text-on-surface-variant mt-2 max-w-xl">
-              26 plates across three wings.
-            </p>
           </div>
         </motion.div>
       </div>

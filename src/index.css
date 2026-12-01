@@ -178,6 +178,8 @@
   width: max-content;
   animation: marquee-rtl var(--marquee-duration, 90s) linear infinite;
   will-change: transform;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
 .animate-marquee-ltr {
@@ -185,17 +187,13 @@
   width: max-content;
   animation: marquee-ltr var(--marquee-duration, 90s) linear infinite;
   will-change: transform;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
-.marquee-wrapper:hover .animate-marquee-rtl,
-.marquee-wrapper:hover .animate-marquee-ltr {
-  animation-play-state: paused;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .animate-marquee-rtl,
-  .animate-marquee-ltr {
-    animation: none;
-    transform: none;
+@media (hover: hover) and (pointer: fine) {
+  .marquee-wrapper:hover .animate-marquee-rtl,
+  .marquee-wrapper:hover .animate-marquee-ltr {
+    animation-play-state: paused;
   }
 }
