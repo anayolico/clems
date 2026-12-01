@@ -22,8 +22,17 @@ export default function App() {
   const audioRef = useRef(null);
   const userMutedRef = useRef(false);
   const isHoldingRef = useRef(false);
+  const scratchHoldRef = useRef(false);
   const resumeTimerRef = useRef(null);
   const touchStartYRef = useRef(null);
+
+  const handlePauseForScratch = useCallback(() => {
+    scratchHoldRef.current = true;
+  }, []);
+
+  const handleResumeAfterScratch = useCallback(() => {
+    scratchHoldRef.current = false;
+  }, []);
 
   const tryPlayAudio = useCallback(() => {
     const audio = audioRef.current;
@@ -122,7 +131,7 @@ export default function App() {
     }, window.scrollY < 40 ? INITIAL_PAUSE_MS : 350);
 
     const step = (now) => {
-      if (started && !isHoldingRef.current) {
+      if (started && !isHoldingRef.current && !scratchHoldRef.current) {
         if (lastTime === null) lastTime = now;
         const dt = Math.min((now - lastTime) / 1000, 0.1);
         lastTime = now;
@@ -238,7 +247,11 @@ export default function App() {
               <HeroSection />
               <WelcomeSection />
               <PropertyShowcase />
-              <InvitationSection />
+              <InvitationSection
+                isStreaming={isStreaming}
+                onPauseStreamingForScratch={handlePauseForScratch}
+                onResumeStreamingAfterScratch={handleResumeAfterScratch}
+              />
               <PhotographicMonograph />
               <DestinationSection />
               <RsvpSection />
