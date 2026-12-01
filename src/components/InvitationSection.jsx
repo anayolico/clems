@@ -113,13 +113,22 @@ const REVEALED_MOTIFS = [
   { type: "brick", left: "6%", top: "62%", size: "w-2.5 h-2.5", dx: 5, dy: -5, duration: 5.1, delay: 1.7 },
 ];
 
-function ScratchDateCard() {
+function ScratchDateCard({
+  cardRef,
+  isStreaming,
+  onPauseStreamingForScratch,
+  onResumeStreamingAfterScratch,
+}) {
+  const wrapperRef = useRef(null);
   const canvasRef = useRef(null);
   const [isRevealed, setIsRevealed] = useState(false);
   const [sparks, setSparks] = useState([]);
   const isDrawingRef = useRef(false);
   const lastSparkTimeRef = useRef(0);
   const sparkIdRef = useRef(0);
+  const isRevealedRef = useRef(false);
+  const userInteractedRef = useRef(false);
+  const hasTriggeredAutoRef = useRef(false);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -187,7 +196,7 @@ function ScratchDateCard() {
 
   const checkRevealProgress = () => {
     const canvas = canvasRef.current;
-    if (!canvas || isRevealed) return;
+    if (!canvas || isRevealedRef.current) return;
     const ctx = canvas.getContext("2d");
     const { width, height } = canvas;
     const imageData = ctx.getImageData(0, 0, width, height).data;
@@ -197,22 +206,20 @@ function ScratchDateCard() {
       if (imageData[i] < 128) cleared++;
     }
     if (cleared / (total / 16) > 0.36) {
+      isRevealedRef.current = true;
       setIsRevealed(true);
       spawnSparks(canvas.offsetWidth / 2, canvas.offsetHeight / 2, 12);
     }
   };
 
-  const scratchAt = (clientX, clientY) => {
+  const scratchAtLocal = (x, y, radius = 26) => {
     const canvas = canvasRef.current;
-    if (!canvas || isRevealed) return;
-    const rect = canvas.getBoundingClientRect();
-    const x = clientX - rect.left;
-    const y = clientY - rect.top;
+    if (!canvas || isRevealedRef.current) return;
 
     const ctx = canvas.getContext("2d");
     ctx.globalCompositeOperation = "destination-out";
     ctx.beginPath();
-    ctx.arc(x, y, 26, 0, Math.PI * 2);
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
     ctx.fill();
 
     const now = Date.now();
@@ -224,7 +231,15 @@ function ScratchDateCard() {
     checkRevealProgress();
   };
 
+  const scratchAt = (clientX, clientY) => {
+    const canvas = canvasRef.current;
+    if (!canvas || isRevealedRef.current) return;
+    const rect = canvas.getBoundingClientRect();
+    scratchAtLocal(clientX - rect.left, clientY - rect.top, 26);
+  };
+
   const handlePointerDown = (e) => {
+    userInteractedRef.current = true;
     isDrawingRef.current = true;
     scratchAt(e.clientX, e.clientY);
   };
@@ -238,8 +253,108 @@ function ScratchDateCard() {
     isDrawingRef.current = false;
   };
 
+  // Auto-scratch magic when streaming reaches the card
+  useEffect(() => {
+    if (!isStreaming || isRevealedRef.current || hasTriggeredAutoRef.current) {
+      return undefined;
+    }
+
+    let graceTimer = null;
+    let resumeTimer = null;
+    let animRaf = null;
+
+    const runAutoScratch = () => {
+      const canvas = canvasRef.current;
+      if (!canvas || isRevealedRef.current || userInteractedRef.current) {
+        onResumeStreamingAfterScratch?.();
+        return;
+      }
+
+      const w = canvas.offsetWidth;
+      const h = canvas.offsetHeight;
+      const duration = 1150;
+      const startTime = performance.now();
+
+      const animateSweep = (now) => {
+        if (userInteractedRef.current) {
+          return;
+        }
+        const t = Math.min((now - startTime) / duration, 1);
+
+        // Smooth 2.5-pass zigzag sweep across the gold foil
+        const passes = 2.5;
+        const phase = t * passes;
+        const segment = Math.floor(phase);
+        const segT = phase - segment;
+        const xNorm = segment % 2 === 0 ? 0.14 + segT * 0.72 : 0.86 - segT * 0.72;
+        const yNorm = 0.28 + t * 0.44 + Math.sin(t * Math.PI * 6) * 0.08;
+
+        scratchAtLocal(xNorm * w, yNorm * h, 28);
+
+        if (t < 1 && !isRevealedRef.current) {
+          animRaf = requestAnimationFrame(animateSweep);
+        } else {
+          if (!isRevealedRef.current) {
+            isRevealedRef.current = true;
+            setIsRevealed(true);
+            spawnSparks(w / 2, h / 2, 12);
+          }
+          // Hold 1.5s so guests clearly see "2nd January", then resume streaming
+          resumeTimer = setTimeout(() => {
+            onResumeStreamingAfterScratch?.();
+          }, 1500);
+        }
+      };
+
+      animRaf = requestAnimationFrame(animateSweep);
+    };
+
+    const checkPosition = () => {
+      if (hasTriggeredAutoRef.current || isRevealedRef.current) return;
+      const el = cardRef?.current || wrapperRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const centerY = rect.top + rect.height / 2;
+
+      // Wait until the entire invitation card (including countdown) is framed on screen
+      const isCardCentered =
+        rect.height <= vh
+          ? centerY <= vh * 0.52 && rect.bottom <= vh - 8 && rect.top >= 0
+          : rect.bottom <= vh - 12 && rect.top <= 40;
+
+      if (isCardCentered) {
+        hasTriggeredAutoRef.current = true;
+        onPauseStreamingForScratch?.();
+
+        // 3.5-second grace window for guests to read & scratch manually
+        graceTimer = setTimeout(() => {
+          runAutoScratch();
+        }, 3500);
+      }
+    };
+
+    checkPosition();
+    window.addEventListener("scroll", checkPosition, { passive: true });
+
+    return () => {
+      window.removeEventListener("scroll", checkPosition);
+      if (graceTimer) clearTimeout(graceTimer);
+      if (resumeTimer) clearTimeout(resumeTimer);
+      if (animRaf) cancelAnimationFrame(animRaf);
+      onResumeStreamingAfterScratch?.();
+    };
+  }, [
+    isStreaming,
+    onPauseStreamingForScratch,
+    onResumeStreamingAfterScratch,
+  ]);
+
   return (
-    <div className="relative w-full max-w-[380px] mx-auto overflow-visible flex flex-col items-center">
+    <div
+      ref={wrapperRef}
+      className="relative w-full max-w-[380px] mx-auto overflow-visible flex flex-col items-center"
+    >
       <div className="relative w-full h-24 sm:h-28 rounded-lg overflow-hidden bg-surface-container-lowest border border-primary/40 shadow-[0_8px_30px_rgba(243,207,144,0.18)] flex flex-col items-center justify-center select-none">
         {/* Tiny floating gold blocks & hearts inside the revealed date card */}
         {isRevealed && (
@@ -350,11 +465,18 @@ function ScratchDateCard() {
   );
 }
 
-export default function InvitationSection() {
+export default function InvitationSection({
+  isStreaming,
+  onPauseStreamingForScratch,
+  onResumeStreamingAfterScratch,
+}) {
+  const cardRef = useRef(null);
+
   return (
     <section className="w-full py-space-xl lg:py-24 px-margin-mobile lg:px-margin bg-surface/55 relative overflow-hidden">
       <div className="max-w-4xl mx-auto">
         <motion.div
+          ref={cardRef}
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.25 }}
@@ -381,7 +503,12 @@ export default function InvitationSection() {
 
           {/* Interactive Scratch-Off Date */}
           <div className="relative z-10 w-full py-1">
-            <ScratchDateCard />
+            <ScratchDateCard
+              cardRef={cardRef}
+              isStreaming={isStreaming}
+              onPauseStreamingForScratch={onPauseStreamingForScratch}
+              onResumeStreamingAfterScratch={onResumeStreamingAfterScratch}
+            />
           </div>
 
           {/* Location centered */}
