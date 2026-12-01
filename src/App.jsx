@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence } from "framer-motion";
 import bgMusic from "./assets/Flavour_-_Big_Moves_Only(128k).m4a";
 import IntroCurtain from "./components/IntroCurtain";
+import AmbientBackdrop from "./components/AmbientBackdrop";
 import HeroSection from "./components/HeroSection";
 import WelcomeSection from "./components/WelcomeSection";
 import PropertyShowcase from "./components/PropertyShowcase";
@@ -10,11 +11,9 @@ import PhotographicMonograph from "./components/PhotographicMonograph";
 import DestinationSection from "./components/DestinationSection";
 import RsvpSection from "./components/RsvpSection";
 import Footer from "./components/Footer";
-import LightboxModal from "./components/LightboxModal";
 
 export default function App() {
   const [showIntro, setShowIntro] = useState(true);
-  const [lightboxItem, setLightboxItem] = useState(null);
   const audioRef = useRef(null);
 
   useEffect(() => {
@@ -75,24 +74,21 @@ export default function App() {
       </AnimatePresence>
 
       {!showIntro && (
-        <>
-          <main className="w-full bg-surface min-h-screen overflow-x-hidden">
+        <div className="relative w-full min-h-screen bg-surface-container-lowest overflow-x-hidden">
+          <AmbientBackdrop />
+          <main className="relative z-10 w-full min-h-screen">
             <div className="flex flex-col w-full">
-              <HeroSection onOpenLightbox={setLightboxItem} />
+              <HeroSection />
               <WelcomeSection />
-              <PropertyShowcase onOpenLightbox={setLightboxItem} />
+              <PropertyShowcase />
               <InvitationSection />
-              <PhotographicMonograph onOpenLightbox={setLightboxItem} />
+              <PhotographicMonograph />
               <DestinationSection />
               <RsvpSection />
             </div>
           </main>
           <Footer />
-          <LightboxModal
-            item={lightboxItem}
-            onClose={() => setLightboxItem(null)}
-          />
-        </>
+        </div>
       )}
     </>
   );

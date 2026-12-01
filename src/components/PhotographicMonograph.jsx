@@ -28,18 +28,10 @@ const SECTIONS = [
   },
 ];
 
-function PlateCard({ plate, onOpenLightbox }) {
+function PlateCard({ plate }) {
   return (
     <div
-      className="w-[260px] sm:w-[320px] md:w-[360px] shrink-0 rounded-lg overflow-hidden bg-surface-container shadow-xl group cursor-pointer relative border border-outline-variant/20"
-      onClick={() =>
-        onOpenLightbox({
-          src: plate.src,
-          title: plate.lightboxTitle,
-          category: plate.lightboxCategory,
-          description: plate.lightboxDescription,
-        })
-      }
+      className="w-[260px] sm:w-[320px] md:w-[360px] shrink-0 rounded-lg overflow-hidden bg-surface-container shadow-xl group relative border border-outline-variant/20"
     >
       <div className="relative aspect-[4/3] w-full overflow-hidden">
         <img
@@ -62,10 +54,10 @@ function PlateCard({ plate, onOpenLightbox }) {
   );
 }
 
-export default function PhotographicMonograph({ onOpenLightbox }) {
+export default function PhotographicMonograph() {
   return (
     <section
-      className="w-full py-space-xl lg:py-24 bg-surface-container-lowest overflow-hidden"
+      className="w-full py-space-xl lg:py-24 bg-transparent overflow-hidden"
       id="monograph-archive"
     >
       <div className="w-full px-4 sm:px-6 lg:px-8 mb-10">
@@ -84,13 +76,13 @@ export default function PhotographicMonograph({ onOpenLightbox }) {
               Photographic Monograph
             </h2>
             <p className="font-body-sm sm:font-body-md text-[13px] leading-[20px] sm:text-body-md text-on-surface-variant mt-2 max-w-xl">
-              26 plates across three wings — tap any photo to inspect.
+              26 plates across three wings.
             </p>
           </div>
         </motion.div>
       </div>
 
-      {/* Three Continuous Right-to-Left Moving Sections */}
+      {/* Continuous moving tracks: Chapters 1 and 3 go right-to-left; Chapter 2 goes left-to-right. */}
       <div className="flex flex-col gap-12">
         {SECTIONS.map((section, sectionIdx) => (
           <div key={section.id} className="flex flex-col gap-4">
@@ -105,25 +97,22 @@ export default function PhotographicMonograph({ onOpenLightbox }) {
 
             <div className="marquee-wrapper relative w-full overflow-hidden py-1">
               <div
-                className={`${
-                  section.direction === "ltr"
+                className={`${section.direction === "ltr"
                     ? "animate-marquee-ltr"
                     : "animate-marquee-rtl"
-                } gap-4 sm:gap-gutter px-2`}
+                  } gap-4 sm:gap-gutter px-2`}
                 style={{ "--marquee-duration": section.duration }}
               >
                 {section.plates.map((plate, idx) => (
                   <PlateCard
-                    key={`${section.id}-a-${idx}`}
+                    key={`${section.id}-${idx}`}
                     plate={plate}
-                    onOpenLightbox={onOpenLightbox}
                   />
                 ))}
                 {section.plates.map((plate, idx) => (
                   <PlateCard
-                    key={`${section.id}-b-${idx}`}
+                    key={`${section.id}-repeat-${idx}`}
                     plate={plate}
-                    onOpenLightbox={onOpenLightbox}
                   />
                 ))}
               </div>

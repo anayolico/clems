@@ -5,7 +5,7 @@ const MAP_IMAGE =
 
 export default function DestinationSection() {
   return (
-    <section className="w-full py-space-xl lg:py-24 px-margin-mobile lg:px-margin bg-surface-container-lowest">
+    <section className="w-full py-space-xl lg:py-24 px-margin-mobile lg:px-margin bg-transparent">
       <div className="max-w-7xl mx-auto flex flex-col gap-space-lg">
         <motion.div
           initial={{ opacity: 0, y: 20 }}

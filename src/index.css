@@ -61,7 +61,7 @@
   --spacing-space-sm: 0.5rem;
   --spacing-margin: 3rem;
   --spacing-space-md: 1rem;
-  --spacing-margin-mobile: 1.25rem;
+  --spacing-margin-mobile: 0.625rem;
   --spacing-space-xl: 3rem;
   --spacing-space-xs: 0.25rem;
 
@@ -190,4 +190,12 @@
 .marquee-wrapper:hover .animate-marquee-rtl,
 .marquee-wrapper:hover .animate-marquee-ltr {
   animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee-rtl,
+  .animate-marquee-ltr {
+    animation: none;
+    transform: none;
+  }
 }

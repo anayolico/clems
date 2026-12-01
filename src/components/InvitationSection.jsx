@@ -39,20 +39,20 @@ function CountdownTimer() {
   ];
 
   return (
-    <div className="w-full pt-4 border-t border-surface-container-highest/70 flex flex-col items-center gap-3">
-      <span className="font-label-caps text-[10px] uppercase tracking-[0.25em] text-secondary">
-        Countdown
+    <div className="w-full pt-2 flex flex-col items-center gap-3.5">
+      <span className="font-label-caps text-[10px] uppercase tracking-[0.26em] text-primary">
+        Countdown to Celebration
       </span>
-      <div className="grid grid-cols-4 gap-2 sm:gap-3 w-full max-w-md">
+      <div className="grid grid-cols-4 gap-2 sm:gap-3.5 w-full max-w-md">
         {units.map((unit) => (
           <div
             key={unit.label}
-            className="flex flex-col items-center justify-center py-2.5 sm:py-3 px-2 rounded bg-surface-container border border-primary/15 shadow-sm"
+            className="flex flex-col items-center justify-center py-3 sm:py-4 px-2 rounded-md bg-surface-container-lowest/85 border border-primary/15 shadow-sm"
           >
-            <span className="font-headline-sm sm:font-headline-md text-[22px] sm:text-[26px] text-primary font-semibold leading-none tabular-nums">
+            <span className="font-headline-sm sm:font-headline-md text-[22px] sm:text-[28px] text-on-surface font-medium leading-none tabular-nums">
               {String(unit.value).padStart(2, "0")}
             </span>
-            <span className="font-caption text-[10px] uppercase tracking-widest text-on-surface-variant mt-1.5">
+            <span className="font-label-caps text-[8.5px] sm:text-[9.5px] uppercase tracking-[0.18em] text-outline mt-2">
               {unit.label}
             </span>
           </div>
@@ -89,6 +89,30 @@ function BrickIcon({ className = "w-3.5 h-3.5" }) {
   );
 }
 
+function HeartIcon({ className = "w-3.5 h-3.5" }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M12 20.5s-7-4.6-9.2-8.8C1.2 8.6 3.1 5 6.8 5c2.1 0 3.7 1.1 5.2 2.8C13.5 6.1 15.1 5 17.2 5c3.7 0 5.6 3.6 4 6.7-2.2 4.2-9.2 8.8-9.2 8.8z" />
+    </svg>
+  );
+}
+
+const REVEALED_MOTIFS = [
+  { type: "heart", left: "8%", top: "24%", size: "w-3 h-3", dx: 6, dy: -8, duration: 4.5, delay: 0 },
+  { type: "brick", left: "16%", top: "72%", size: "w-3 h-3", dx: -5, dy: -7, duration: 5.2, delay: 0.6 },
+  { type: "heart", left: "26%", top: "18%", size: "w-2.5 h-2.5", dx: 5, dy: 6, duration: 4.8, delay: 1.1 },
+  { type: "brick", left: "86%", top: "22%", size: "w-3 h-3", dx: -6, dy: -6, duration: 5.0, delay: 0.3 },
+  { type: "heart", left: "90%", top: "68%", size: "w-3 h-3", dx: -5, dy: -8, duration: 4.4, delay: 0.9 },
+  { type: "brick", left: "76%", top: "78%", size: "w-2.5 h-2.5", dx: 6, dy: -6, duration: 5.5, delay: 1.4 },
+  { type: "heart", left: "74%", top: "16%", size: "w-2.5 h-2.5", dx: -4, dy: 6, duration: 4.6, delay: 0.5 },
+  { type: "brick", left: "6%", top: "62%", size: "w-2.5 h-2.5", dx: 5, dy: -5, duration: 5.1, delay: 1.7 },
+];
+
 function ScratchDateCard() {
   const canvasRef = useRef(null);
   const [isRevealed, setIsRevealed] = useState(false);
@@ -109,41 +133,39 @@ function ScratchDateCard() {
     canvas.height = height * dpr;
     ctx.scale(dpr, dpr);
 
-    // Metallic gold foil gradient
+    // Satin gold foil gradient (Stitch-inspired)
     const grad = ctx.createLinearGradient(0, 0, width, height);
-    grad.addColorStop(0, "#b89049");
-    grad.addColorStop(0.35, "#f3cf90");
-    grad.addColorStop(0.65, "#d6b477");
-    grad.addColorStop(1, "#9e7733");
+    grad.addColorStop(0, "#d8b46e");
+    grad.addColorStop(0.32, "#f3cf90");
+    grad.addColorStop(0.68, "#cfa75e");
+    grad.addColorStop(1, "#a6803b");
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, width, height);
 
-    // Subtle brushed foil texture lines
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
+    // Subtle brushed foil sheen
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.12)";
     ctx.lineWidth = 1;
-    for (let i = -height; i < width + height; i += 12) {
+    for (let i = -height; i < width + height; i += 14) {
       ctx.beginPath();
       ctx.moveTo(i, 0);
       ctx.lineTo(i + height * 0.4, height);
       ctx.stroke();
     }
 
-    // Prompt text on foil
+    // Centered single-line foil prompt
     ctx.fillStyle = "#271900";
-    ctx.font = "600 11px 'Plus Jakarta Sans', sans-serif";
+    const fontSize = width < 300 ? 10 : 11.5;
+    ctx.font = `700 ${fontSize}px 'Plus Jakarta Sans', sans-serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText("SCRATCH TO REVEAL THE DATE", width / 2, height / 2 - 8);
-
-    ctx.font = "400 10px 'Plus Jakarta Sans', sans-serif";
-    ctx.fillStyle = "rgba(39, 25, 0, 0.75)";
-    ctx.fillText("Swipe across the gold foil", width / 2, height / 2 + 12);
+    ctx.fillText("✦  SCRATCH TO REVEAL THE DATE  ✦", width / 2, height / 2);
   }, []);
 
-  const spawnSparks = (x, y, count = 3) => {
+  const spawnSparks = (x, y, count = 4) => {
+    const types = ["brick", "heart", "dot"];
     const newSparks = Array.from({ length: count }, (_, idx) => {
       const angle = Math.random() * Math.PI * 2;
-      const distance = 22 + Math.random() * 44;
+      const distance = 22 + Math.random() * 48;
       sparkIdRef.current += 1;
       return {
         id: sparkIdRef.current,
@@ -152,11 +174,11 @@ function ScratchDateCard() {
         dx: Math.cos(angle) * distance,
         dy: Math.sin(angle) * distance - 12,
         rotate: (Math.random() - 0.5) * 140,
-        scale: 0.7 + Math.random() * 0.65,
-        isBrick: idx % 2 === 0,
+        scale: 0.75 + Math.random() * 0.65,
+        kind: types[(sparkIdRef.current + idx) % types.length],
       };
     });
-    setSparks((prev) => [...prev.slice(-24), ...newSparks]);
+    setSparks((prev) => [...prev.slice(-28), ...newSparks]);
   };
 
   const removeSpark = (id) => {
@@ -176,6 +198,7 @@ function ScratchDateCard() {
     }
     if (cleared / (total / 16) > 0.36) {
       setIsRevealed(true);
+      spawnSparks(canvas.offsetWidth / 2, canvas.offsetHeight / 2, 12);
     }
   };
 
@@ -216,41 +239,54 @@ function ScratchDateCard() {
   };
 
   return (
-    <div className="relative w-full max-w-[290px] mx-auto overflow-visible">
-      <div className="relative w-full h-24 rounded-lg overflow-hidden bg-surface-container-lowest border border-primary/40 shadow-[0_0_24px_rgba(243,207,144,0.16)] flex flex-col items-center justify-center select-none">
-        {/* Step 1 after scratch finishes: Building block icon smoothly emerges & sparks */}
+    <div className="relative w-full max-w-[380px] mx-auto overflow-visible flex flex-col items-center">
+      <div className="relative w-full h-24 sm:h-28 rounded-lg overflow-hidden bg-surface-container-lowest border border-primary/40 shadow-[0_8px_30px_rgba(243,207,144,0.18)] flex flex-col items-center justify-center select-none">
+        {/* Tiny floating gold blocks & hearts inside the revealed date card */}
         {isRevealed && (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.55 }}
-            animate={{
-              opacity: [0, 1, 1, 0],
-              scale: [0.55, 1.12, 1, 0.92],
-            }}
-            transition={{
-              duration: 1.5,
-              delay: 0.2,
-              times: [0, 0.32, 0.72, 1],
-              ease: "easeInOut",
-            }}
-            className="absolute inset-0 flex items-center justify-center pointer-events-none"
+          <div
+            className="absolute inset-0 pointer-events-none overflow-hidden"
+            aria-hidden="true"
           >
-            <div className="relative flex items-center justify-center">
-              <div className="absolute w-14 h-14 rounded-full bg-primary/20 blur-md" />
-              <BrickIcon className="relative w-10 h-10 text-primary drop-shadow-[0_0_12px_rgba(243,207,144,0.75)]" />
-            </div>
-          </motion.div>
+            {REVEALED_MOTIFS.map((m, idx) => (
+              <motion.div
+                key={idx}
+                className="absolute text-primary/45 drop-shadow-[0_0_5px_rgba(243,207,144,0.5)]"
+                style={{ left: m.left, top: m.top }}
+                initial={{ opacity: 0, scale: 0.6 }}
+                animate={{
+                  opacity: [0.22, 0.55, 0.22],
+                  x: [0, m.dx, 0],
+                  y: [0, m.dy, 0],
+                  rotate: [0, m.type === "brick" ? 12 : -10, 0],
+                  scale: [0.9, 1.1, 0.9],
+                }}
+                transition={{
+                  duration: m.duration,
+                  delay: m.delay,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                }}
+              >
+                {m.type === "heart" ? (
+                  <HeartIcon className={m.size} />
+                ) : (
+                  <BrickIcon className={m.size} />
+                )}
+              </motion.div>
+            ))}
+          </div>
         )}
 
-        {/* Step 2: Date smoothly fades in place after the block icon */}
+        {/* Revealed Ceremony Date */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.96 }}
+          initial={{ opacity: 0, scale: 0.94 }}
           animate={
             isRevealed
               ? { opacity: 1, scale: 1 }
-              : { opacity: 0, scale: 0.96 }
+              : { opacity: 0, scale: 0.94 }
           }
-          transition={{ duration: 0.95, delay: 1.45, ease: [0.22, 1, 0.36, 1] }}
-          className="flex flex-col items-center justify-center text-center px-4"
+          transition={{ duration: 0.75, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+          className="relative z-10 flex flex-col items-center justify-center text-center px-4"
         >
           <span className="font-label-caps text-[10px] uppercase tracking-[0.26em] text-secondary mb-0.5">
             Save The Date
@@ -263,7 +299,7 @@ function ScratchDateCard() {
         <motion.canvas
           ref={canvasRef}
           animate={{ opacity: isRevealed ? 0 : 1 }}
-          transition={{ duration: 0.65, ease: "easeOut" }}
+          transition={{ duration: 0.6, ease: "easeOut" }}
           style={{
             touchAction: "none",
             pointerEvents: isRevealed ? "none" : "auto",
@@ -273,12 +309,12 @@ function ScratchDateCard() {
           onPointerUp={handlePointerUp}
           onPointerLeave={handlePointerUp}
           onPointerCancel={handlePointerUp}
-          className="absolute inset-0 w-full h-full cursor-crosshair"
+          className="absolute inset-0 w-full h-full cursor-crosshair z-20"
         />
       </div>
 
-      {/* Building block & gold spark particles emitted while scratching */}
-      <div className="pointer-events-none absolute inset-0 overflow-visible z-20">
+      {/* Gold building blocks, hearts & spark particles emitted while scratching */}
+      <div className="pointer-events-none absolute inset-0 overflow-visible z-30">
         {sparks.map((spark) => (
           <motion.div
             key={spark.id}
@@ -300,8 +336,10 @@ function ScratchDateCard() {
             onAnimationComplete={() => removeSpark(spark.id)}
             className="absolute top-0 left-0 -translate-x-1/2 -translate-y-1/2 text-primary drop-shadow-[0_0_6px_rgba(243,207,144,0.85)]"
           >
-            {spark.isBrick ? (
+            {spark.kind === "brick" ? (
               <BrickIcon className="w-3.5 h-3.5 text-primary" />
+            ) : spark.kind === "heart" ? (
+              <HeartIcon className="w-3.5 h-3.5 text-primary" />
             ) : (
               <span className="block w-1.5 h-1.5 rounded-full bg-[#fff2cc]" />
             )}
@@ -314,31 +352,30 @@ function ScratchDateCard() {
 
 export default function InvitationSection() {
   return (
-    <section className="w-full py-space-xl lg:py-24 px-margin-mobile lg:px-margin bg-surface relative overflow-hidden">
-      <div className="max-w-3xl mx-auto">
+    <section className="w-full py-space-xl lg:py-24 px-margin-mobile lg:px-margin bg-surface/55 relative overflow-hidden">
+      <div className="max-w-4xl mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.25 }}
           transition={{ duration: 0.8, ease: "easeOut" }}
-          className="w-full bg-surface-container-low rounded-lg p-6 sm:p-10 md:p-12 shadow-2xl border border-primary/20 text-center flex flex-col items-center gap-6 relative overflow-hidden"
+          className="w-full bg-surface-container-low rounded-lg px-4 py-7 sm:p-10 md:p-14 shadow-2xl border border-primary/15 text-center flex flex-col items-center gap-6 relative overflow-hidden"
         >
-          <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_top,rgba(243,207,144,0.08)_0%,transparent_65%)]" />
+          <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_top,rgba(243,207,144,0.11)_0%,transparent_60%)]" />
 
-          <div className="relative z-10 flex flex-col items-center gap-3">
+          <div className="relative z-10 flex flex-col items-center gap-2.5">
             <span className="font-label-caps text-[10px] sm:text-label-caps uppercase text-primary tracking-[0.26em]">
               Formal Invitation
             </span>
-            <h2 className="font-headline-md text-[20px] leading-[28px] sm:text-headline-lg text-on-surface whitespace-nowrap">
+            <h2 className="font-headline-md text-[24px] leading-[32px] sm:text-headline-lg text-on-surface whitespace-nowrap">
               Come &amp; Celebrate With Us
             </h2>
-            <div className="w-16 h-[1px] bg-gradient-to-r from-transparent via-primary to-transparent my-1" />
-            <p className="font-body-md sm:font-body-lg text-on-surface-variant font-light leading-relaxed max-w-xl">
+            <p className="font-body-sm sm:font-body-md text-on-surface-variant font-light leading-relaxed max-w-md mt-1">
               <strong className="text-primary font-medium">
                 Mr. &amp; Mrs. Candid Clems
               </strong>{" "}
-              warmly invite you to come and celebrate with them as they open
-              their new home.
+              warmly invite you to celebrate their new home and 16 years of
+              marriage.
             </p>
           </div>
 
@@ -349,11 +386,21 @@ export default function InvitationSection() {
 
           {/* Location centered */}
           <div className="relative z-10 w-full flex justify-center">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-surface-container text-on-surface border border-outline-variant/30">
-              <span className="material-symbols-outlined text-primary text-[18px]">
-                location_on
-              </span>
-              <span className="font-body-sm text-[12px] sm:text-body-sm font-medium tracking-wide">
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-surface-container border border-primary/20 text-secondary">
+              <svg
+                className="w-3.5 h-3.5 text-primary shrink-0"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z" />
+                <circle cx="12" cy="11" r="2.2" />
+              </svg>
+              <span className="font-label-caps text-[9.5px] sm:text-[10.5px] uppercase tracking-[0.18em] whitespace-nowrap">
                 Ikembra, Ikeduru, Imo State
               </span>
             </div>
