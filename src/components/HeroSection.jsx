@@ -6,19 +6,19 @@ export default function HeroSection() {
   return (
     <>
       {/* SECTION 1: CEREMONIAL PRELUDE & MONOGRAM */}
-      <section className="relative w-full py-space-xl lg:py-28 px-margin-mobile lg:px-margin flex flex-col items-center justify-center text-center overflow-hidden bg-transparent">
+      <section className="relative w-full min-h-[calc(100svh-8px)] py-10 lg:py-12 px-margin-mobile lg:px-margin flex flex-col items-center justify-center text-center overflow-hidden bg-transparent">
         {/* Ambient Golden Glow + Monumental "16" Wall Watermark */}
         <div className="absolute inset-0 pointer-events-none flex items-center justify-center select-none overflow-hidden">
           <motion.div
             animate={{ scale: [1, 1.15, 1], opacity: [0.45, 0.8, 0.45] }}
             transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-            className="w-[620px] h-[620px] rounded-full bg-primary/6 blur-[120px]"
+            className="w-[560px] h-[560px] rounded-full bg-primary/6 blur-[120px]"
           />
           <motion.span
             aria-hidden="true"
             animate={{ scale: [1, 1.035, 1], opacity: [0.085, 0.14, 0.085] }}
             transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
-            className="absolute font-display-hero text-[220px] sm:text-[320px] lg:text-[420px] leading-none font-semibold tracking-tighter text-primary drop-shadow-[0_0_40px_rgba(243,207,144,0.22)]"
+            className="absolute font-display-hero text-[220px] sm:text-[300px] lg:text-[360px] leading-none font-semibold tracking-tighter text-primary drop-shadow-[0_0_40px_rgba(243,207,144,0.22)]"
           >
             16
           </motion.span>
@@ -29,21 +29,21 @@ export default function HeroSection() {
             initial={{ opacity: 0, scale: 0.85 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.8, ease: "easeOut" }}
-            className="relative mb-8 flex items-center justify-center"
+            className="relative mb-5 flex items-center justify-center"
           >
             <motion.div
               animate={{ rotate: 360 }}
               transition={{ duration: 40, repeat: Infinity, ease: "linear" }}
-              className="w-28 h-28 md:w-30 md:h-30 rounded-full border border-dashed border-primary/45 flex items-center justify-center p-1.5 shadow-[0_0_32px_rgba(243,207,144,0.2)]"
+              className="w-24 h-24 md:w-28 md:h-28 rounded-full border border-dashed border-primary/45 flex items-center justify-center p-1.5 shadow-[0_0_32px_rgba(243,207,144,0.2)]"
             >
               <div className="w-full h-full rounded-full border border-primary/25" />
             </motion.div>
             <div className="absolute inset-2.5 rounded-full bg-surface-container flex flex-col items-center justify-center border border-primary/30 shadow-[0_0_24px_rgba(214,180,119,0.18)]">
-              <span className="font-title-editorial text-headline-sm text-primary tracking-widest font-semibold leading-none">
+              <span className="font-title-editorial text-[20px] md:text-headline-sm text-primary tracking-widest font-semibold leading-none">
                 C&amp;C
               </span>
               <span className="w-8 h-[1px] bg-gradient-to-r from-transparent via-primary/50 to-transparent my-1.5" />
-              <span className="font-caption text-[9px] text-secondary tracking-[0.24em] uppercase leading-none">
+              <span className="font-caption text-[8.5px] md:text-[9px] text-secondary tracking-[0.24em] uppercase leading-none">
                 16 YEARS
               </span>
             </div>
@@ -53,7 +53,7 @@ export default function HeroSection() {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.15 }}
-            className="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-surface-container-high border border-primary/20 mb-6 shadow-sm max-w-full"
+            className="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-surface-container-high border border-primary/20 mb-4 shadow-sm max-w-full"
           >
             <span className="font-label-caps text-[10px] sm:text-label-caps uppercase text-primary tracking-[0.15em] sm:tracking-[0.24em] whitespace-nowrap">
               A Dual Milestone Worth Celebrating
@@ -64,7 +64,7 @@ export default function HeroSection() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.25 }}
-            className="font-headline-lg text-[30px] sm:text-headline-lg lg:text-[48px] text-on-surface font-normal tracking-tight max-w-3xl leading-[1.18] mb-4"
+            className="font-headline-lg text-[28px] sm:text-[36px] lg:text-[44px] text-on-surface font-normal tracking-tight max-w-3xl leading-[1.15] mb-3"
           >
             16 Years of Love &amp; A New Home
           </motion.h1>
@@ -73,7 +73,7 @@ export default function HeroSection() {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.35 }}
-            className="font-title-editorial text-title-editorial sm:text-[20px] text-primary italic mb-3"
+            className="font-title-editorial text-[16px] sm:text-[19px] text-primary italic mb-2"
           >
             “16 Years No Be 6 Days” — Mr. &amp; Mrs. Candid Clems
           </motion.p>
@@ -82,14 +82,14 @@ export default function HeroSection() {
             initial={{ scaleX: 0 }}
             animate={{ scaleX: 1 }}
             transition={{ duration: 0.9, delay: 0.45 }}
-            className="w-16 h-[1px] bg-gradient-to-r from-transparent via-primary to-transparent my-6"
+            className="w-16 h-[1px] bg-gradient-to-r from-transparent via-primary to-transparent my-4"
           />
 
           <motion.p
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.55 }}
-            className="font-body-lg text-body-lg text-on-surface-variant max-w-2xl font-light leading-relaxed mb-10"
+            className="font-body-md sm:font-body-lg text-on-surface-variant max-w-2xl font-light leading-relaxed mb-7"
           >
             A joyful gathering of love, gratitude, and architectural elegance as
             we celebrate sixteen unforgettable years of marriage alongside the

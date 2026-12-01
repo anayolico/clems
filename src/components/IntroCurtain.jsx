@@ -81,7 +81,7 @@ const BACKGROUND_SLIDES = [
   },
 ];
 
-export default function IntroCurtain({ onEnter }) {
+export default function IntroCurtain({ onEnter, autoAdvanceMs = 10000 }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const hasMountedRef = useRef(false);
 
@@ -92,6 +92,15 @@ export default function IntroCurtain({ onEnter }) {
     }, 4000);
     return () => clearInterval(timer);
   }, []);
+
+  // Automatically enter the main showcase if the guest doesn't tap within 10s
+  useEffect(() => {
+    if (!autoAdvanceMs) return undefined;
+    const autoTimer = setTimeout(() => {
+      onEnter?.();
+    }, autoAdvanceMs);
+    return () => clearTimeout(autoTimer);
+  }, [autoAdvanceMs, onEnter]);
 
   const currentSlide = BACKGROUND_SLIDES[activeIndex];
 
@@ -173,33 +182,33 @@ export default function IntroCurtain({ onEnter }) {
     
 
       {/* Centerpiece Editorial Copy & Small Luxury Enter Button */}
-      <div className="relative z-10 max-w-4xl mx-auto px-margin-mobile text-center flex flex-col items-center my-auto py-8">
+      <div className="relative z-10 max-w-4xl mx-auto px-margin-mobile text-center flex flex-col items-center my-auto py-4">
         <motion.div
           initial={{ opacity: 0, scale: 0.85 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.9, ease: "easeOut" }}
-          className="relative mb-6 flex items-center justify-center"
+          className="relative mb-4 flex items-center justify-center"
         >
           <motion.div
             animate={{ rotate: 360 }}
             transition={{ duration: 40, repeat: Infinity, ease: "linear" }}
-            className="w-28 h-28 md:w-32 md:h-32 rounded-full border border-dashed border-primary/45 flex items-center justify-center p-1.5 shadow-[0_0_32px_rgba(243,207,144,0.2)]"
+            className="w-24 h-24 md:w-28 md:h-28 rounded-full border border-dashed border-primary/45 flex items-center justify-center p-1.5 shadow-[0_0_32px_rgba(243,207,144,0.2)]"
           >
             <div className="w-full h-full rounded-full border border-primary/25" />
           </motion.div>
           <div className="absolute inset-2.5 rounded-full bg-surface-container-lowest/85 backdrop-blur-md flex flex-col items-center justify-center border border-primary/30 px-1">
             <div className="flex items-center justify-center gap-1.5 mb-1">
               <span className="w-1 h-1 rotate-45 bg-primary/70" />
-              <span className="font-label-caps text-[8px] md:text-[9px] text-primary/90 tracking-[0.24em] uppercase font-semibold leading-none">
+              <span className="font-label-caps text-[8px] md:text-[8.5px] text-primary/90 tracking-[0.24em] uppercase font-semibold leading-none">
                 16 YRS
               </span>
               <span className="w-1 h-1 rotate-45 bg-primary/70" />
             </div>
-            <span className="font-title-editorial text-headline-sm md:text-[26px] text-primary tracking-widest font-semibold leading-none">
+            <span className="font-title-editorial text-[22px] md:text-[24px] text-primary tracking-widest font-semibold leading-none">
               C&amp;C
             </span>
             <span className="w-8 h-[1px] bg-gradient-to-r from-transparent via-primary/50 to-transparent my-1" />
-            <span className="font-caption text-[9px] text-secondary tracking-[0.28em] uppercase leading-none">
+            <span className="font-caption text-[8.5px] text-secondary tracking-[0.26em] uppercase leading-none">
               RESIDENCE
             </span>
           </div>
@@ -209,7 +218,7 @@ export default function IntroCurtain({ onEnter }) {
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.2 }}
-          className="font-label-caps text-[11px] md:text-[12px] uppercase tracking-[0.28em] text-primary font-semibold mb-2"
+          className="font-label-caps text-[10.5px] md:text-[11.5px] uppercase tracking-[0.26em] text-primary font-semibold mb-1.5"
         >
           House Opening Ceremony &amp; 16th Wedding Anniversary
         </motion.span>
@@ -218,7 +227,7 @@ export default function IntroCurtain({ onEnter }) {
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.28 }}
-          className="font-title-editorial text-sm md:text-base italic text-on-surface-variant tracking-wide mb-3"
+          className="font-title-editorial text-sm md:text-[15px] italic text-on-surface-variant tracking-wide mb-2.5"
         >
           The Private Residence &amp; 16-Year Love Story of Mr. &amp; Mrs. Candid Clems
         </motion.p>
@@ -227,7 +236,7 @@ export default function IntroCurtain({ onEnter }) {
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.9, delay: 0.35 }}
-          className="font-display-hero whitespace-nowrap text-[clamp(26px,7.6vw,36px)] sm:text-[48px] md:text-[60px] leading-[1.12] text-on-surface font-medium tracking-tight mb-4 drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)]"
+          className="font-display-hero whitespace-nowrap text-[clamp(26px,7.6vw,36px)] sm:text-[44px] md:text-[52px] leading-[1.1] text-on-surface font-medium tracking-tight mb-3 drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)]"
         >
           The Clems Residence
         </motion.h1>
@@ -236,7 +245,7 @@ export default function IntroCurtain({ onEnter }) {
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.9, delay: 0.48 }}
-          className="font-title-editorial text-title-editorial md:text-[22px] text-primary italic mb-4 max-w-2xl"
+          className="font-title-editorial text-[16px] md:text-[20px] text-primary italic mb-2.5 max-w-2xl"
         >
           “A Masterpiece of Architectural Elegance &amp; Sixteen Years of Devotion.”
         </motion.p>
@@ -245,14 +254,14 @@ export default function IntroCurtain({ onEnter }) {
           initial={{ scaleX: 0, opacity: 0 }}
           animate={{ scaleX: 1, opacity: 1 }}
           transition={{ duration: 1, delay: 0.55 }}
-          className="w-24 h-[1px] bg-gradient-to-r from-transparent via-primary to-transparent my-3"
+          className="w-24 h-[1px] bg-gradient-to-r from-transparent via-primary to-transparent my-2.5"
         />
 
         <motion.p
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.9, delay: 0.62 }}
-          className="font-body-md md:font-body-lg text-on-surface-variant max-w-xl font-light leading-relaxed mb-8 drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)]"
+          className="font-body-sm md:font-body-md text-on-surface-variant max-w-xl font-light leading-relaxed mb-6 drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)]"
         >
           Welcome to our newly completed home and the joyful celebration of our
           16th wedding anniversary.
@@ -303,8 +312,18 @@ export default function IntroCurtain({ onEnter }) {
         </motion.button>
       </div>
 
-      {/* Bottom Spacer for Balanced Vertical Centering */}
-      <div className="h-8 md:h-12" />
+      {/* Whisper-thin Gold Auto-Advance Progress Line */}
+      <div
+        className="absolute bottom-0 inset-x-0 h-[2px] bg-primary/15 pointer-events-none z-20"
+        aria-hidden="true"
+      >
+        <motion.div
+          initial={{ scaleX: 0 }}
+          animate={{ scaleX: 1 }}
+          transition={{ duration: autoAdvanceMs / 1000, ease: "linear" }}
+          className="h-full origin-left bg-gradient-to-r from-primary/60 via-primary to-primary-fixed"
+        />
+      </div>
     </motion.div>
   );
 }
